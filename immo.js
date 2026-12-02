@@ -55,6 +55,9 @@
       (m.incoherences || []).forEach(x => at.push(x));
       if (!m.confiance || m.confiance === 'basse') at.push(m.confiance ? 'estimation de marché peu fiable' : 'valeur de marché inconnue' + (m.marche_raison ? ` (${m.marche_raison})` : ''));
       const attention = e !== null && e !== undefined && e < t.ecart_plancher_a_trancher ? [`⚠ prix très bas : valeur annoncée ${pct(e)} sous le marché estimé, vérifier commune, surface et type de bien`] : [];
+      const rdt = m.rendement, mini = t.rendement_min_prioritaire;
+      if (rdt !== null && rdt !== undefined && rdt < mini)
+        at.push(rdt <= -1 ? "perte d'argent à l'espérance de vie" : `rendement ${(rdt * 100).toFixed(1)} %/an à l'espérance de vie (minimum ${mini * 100} %)`.replaceAll('.', ','));
       if (e !== null && e !== undefined && e > t.ecart_prioritaire_max) at.push(`valeur annoncée ${pct(e)} : fourchette haute`);
       if (m.niveau === 'N3' && (e === null || e === undefined || e > t.n3_prioritaire_seulement_si_ecart_max)) at.push('estimation sur annonces et valeur annoncée au-dessus');
       const depasse = [];
