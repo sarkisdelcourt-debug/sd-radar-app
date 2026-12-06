@@ -101,7 +101,7 @@
     const num = (v, d) => (v === null || v === undefined || v === '' ? d : Number(v));
     const argus = num(p.argus_med);
     const p25 = num(p.argus_p25, argus * 0.9);
-    const n = Math.trunc(num(p.n_annonces, 5)) || 5;
+    const n = Math.trunc(num(p.n_annonces, R.cartes.min_annonces_argus)) || R.cartes.min_annonces_argus;  // argus saisi à la main : jugé appuyé
     const cat = p.categorie_port, famille = p.famille, etat = p.etat || null;
     const com = num(p.commission_pct, null);
     const f = {
