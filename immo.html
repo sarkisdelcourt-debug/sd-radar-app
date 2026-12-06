@@ -143,6 +143,7 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+const surHttp = u => /^https?:\/\//i.test(String(u || ''));  // jamais de lien javascript:
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = x => x === null || x === undefined ? '—' : Math.round(x).toLocaleString('fr-FR') + ' €';
 const pc = (x, signe = true) => x === null || x === undefined ? '—' : (signe && x >= 0 ? '+' : '') + Math.round(x * 100) + ' %';
@@ -418,7 +419,7 @@ function ouvrirFiche(id) {
   let h = `<div class="bloc"><h2>${esc(a.titre)}</h2><div>${esc(tetesTexte(a))}</div>
       <div>Bouquet <b>${eur(a.bouquet)}</b> · Rente <b>${a.rente_mois === null ? '—' : eur(a.rente_mois) + '/mois'}</b> · Valeur annoncée <b>${eur(a.valeur_annoncee)}</b></div>
       <div class="motifs">Pile « ${LIB[a._pile] || ''} » : ${(a._motifs || []).map(esc).join(' · ')}</div>
-      ${a.url ? `<a class="lien" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Voir l'annonce sur ${esc(a.site || 'le site')}</a>` : ''}</div>`;
+      ${surHttp(a.url) ? `<a class="lien" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Voir l'annonce sur ${esc(a.site || 'le site')}</a>` : ''}</div>`;
   if (k && k.leger) h += `<div class="bloc"><h2>Calcul</h2><p>Annonce écartée : seul le résumé est envoyé au téléphone. Le calcul détaillé est sur le PC (rendement ${pc1(scenario(a, 'espérance prudente')?.rendement)}/an à l'espérance).</p></div>`;
   else if (k) {
     h += `<div class="bloc"><h2>Coûts d'entrée</h2><table>${lignes(k.couts_entree, [['bouquet', 'Bouquet'], ['notaire', 'Frais de notaire', '8 % de bouquet + capital de la rente (estimation)'], ['honoraires', 'Honoraires en plus']])}
@@ -440,12 +441,12 @@ function ouvrirFiche(id) {
     const noms = { rendement_esperance_prudente: 'Rendement à l\'espérance', rendement_plus_5_ans: 'Rendement à +5 ans', decote_reelle: 'Décote réelle', facilite_revente: 'Facilité de revente', confiance_estimation: 'Confiance de l\'estimation', indices_urbanisme: 'Indices d\'urbanisme' };
     h += `<div class="bloc"><h2>Score ${Math.round(s.total)} sur 100</h2>${Object.keys(s.notes).map(n => `<div><div class="ligne-val"><span>${noms[n]} <span class="petit">poids ${Math.round(s.poids[n] * 100)} %</span></span><b>${s.notes[n]} / 100</b></div><div class="barre-score"><div style="width:${s.notes[n]}%"></div></div></div>`).join('')}</div>`;
   }
-  h += `<div class="bloc"><h2>Indices d'urbanisme</h2>${(a.indices || []).length ? a.indices.map(i => `<div>${esc(i.libelle)}${i.lien ? ` — <a class="lien" href="${esc(i.lien)}" target="_blank" rel="noopener noreferrer">${esc(i.source)}</a> <span class="petit">(${esc(i.date)})</span>` : ''}</div>`).join('') : '<div>Aucun indice connu pour cette commune.</div>'}<span class="petit">Des indices, pas des preuves.</span></div>`;
+  h += `<div class="bloc"><h2>Indices d'urbanisme</h2>${(a.indices || []).length ? a.indices.map(i => `<div>${esc(i.libelle)}${surHttp(i.lien) ? ` — <a class="lien" href="${esc(i.lien)}" target="_blank" rel="noopener noreferrer">${esc(i.source)}</a> <span class="petit">(${esc(i.date)})</span>` : ''}</div>`).join('') : '<div>Aucun indice connu pour cette commune.</div>'}<span class="petit">Des indices, pas des preuves.</span></div>`;
   if (window.blocN3) h += window.blocN3(a);
   if (window.blocMontage && k && !k.leger) h += window.blocMontage(a);
   if (!(k && k.leger)) h += `<div class="bloc"><h2>Questions à poser à l'agence</h2>${(a.questions || []).length ? '<ul class="q">' + a.questions.map(q => `<li>${esc(q)}</li>`).join('') + '</ul>' : '<div>L\'annonce répond déjà aux questions habituelles.</div>'}</div>`;
   if ((a.prix_historique || []).length) h += `<div class="bloc"><h2>Historique des prix</h2>${a.prix_historique.map(p => `<div>jusqu'au ${esc(String(p.jusqu_au).slice(0, 10))} : bouquet ${eur(p.bouquet)}, rente ${eur(p.rente_mois)}</div>`).join('')}</div>`;
-  if ((a.liens || []).length > 1) h += `<div class="bloc"><h2>Vue sur ${a.liens.length} sites</h2>${a.liens.map(l => `<a class="lien" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.site)}</a>`).join(' · ')}</div>`;
+  if ((a.liens || []).length > 1) h += `<div class="bloc"><h2>Vue sur ${a.liens.length} sites</h2>${a.liens.filter(l => surHttp(l.url)).map(l => `<a class="lien" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.site)}</a>`).join(' · ')}</div>`;
   $('f-contenu').innerHTML = h;
   $('fiche').classList.add('ouvert'); $('fiche').scrollTop = 0;
   history.pushState({ fiche: id }, '');
